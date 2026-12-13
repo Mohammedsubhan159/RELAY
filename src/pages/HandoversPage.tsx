@@ -1,19 +1,21 @@
 import { useState } from 'react';
 import type { ComponentType } from 'react';
-import { Plus, ArrowRight, ArrowRightLeft, Clock, CheckCircle2, FileText, Archive } from 'lucide-react';
+import { Plus, ArrowRight, ArrowRightLeft, Clock, CheckCircle2, FileText, Archive, FileEdit, XCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Header } from '../components/layout/Header';
 import { RiskGauge } from '../components/ui/RiskMeter';
 import { RiskBadge, StatusBadge } from '../components/ui/Badge';
 import { Avatar } from '../components/ui/Avatar';
-import { useHandovers } from '../context/HandoverContext';
+import { useHandovers } from '../context/hooks';
 import type { HandoverStatus } from '../types';
 
 const STATUS_TABS: { value: HandoverStatus | 'all'; label: string; icon: ComponentType<{ className?: string }> }[] = [
-  { value: 'all',            label: 'All',            icon: FileText    },
-  { value: 'pending_review', label: 'Pending Review', icon: Clock       },
+  { value: 'all',            label: 'All',            icon: FileText     },
+  { value: 'draft',          label: 'Draft',          icon: FileEdit     },
+  { value: 'pending_review', label: 'Pending Review', icon: Clock        },
   { value: 'approved',       label: 'Approved',       icon: CheckCircle2 },
-  { value: 'archived',       label: 'Archived',       icon: Archive     },
+  { value: 'rejected',       label: 'Rejected',       icon: XCircle      },
+  { value: 'archived',       label: 'Archived',       icon: Archive      },
 ];
 
 export function HandoversPage() {
@@ -39,7 +41,7 @@ export function HandoversPage() {
 
       <div className="flex-1 overflow-y-auto">
         {/* Tabs */}
-        <div className="border-b border-surface-200 bg-white px-6">
+        <div className="border-b border-surface-200 bg-white px-6 overflow-x-auto">
           <div className="flex gap-1">
             {STATUS_TABS.map(({ value, label, icon: Icon }) => {
               const count = value === 'all'
@@ -104,7 +106,20 @@ export function HandoversPage() {
                     </div>
                   </div>
 
-                  <p className="text-sm text-surface-600 mt-3 line-clamp-2">{handover.summary}</p>
+                  {handover.summary ? (
+                    <p className="text-sm text-surface-600 mt-3 line-clamp-2">{handover.summary}</p>
+                  ) : (
+                    <p className="text-xs text-surface-400 italic mt-3">No summary provided yet.</p>
+                  )}
+
+                  {handover.status === 'rejected' && handover.rejectionReason && (
+                    <div className="mt-3 px-3 py-2 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700 flex items-start gap-2">
+                      <XCircle className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" />
+                      <span>
+                        <strong>Rejected:</strong> {handover.rejectionReason}
+                      </span>
+                    </div>
+                  )}
 
                   {/* Risk flags */}
                   {handover.riskFlags.length > 0 && (
@@ -130,8 +145,17 @@ export function HandoversPage() {
 
                   {/* Footer */}
                   <div className="flex items-center justify-between mt-4 pt-4 border-t border-surface-100">
-                    <div className="flex items-center gap-4 text-xs text-surface-400">
-                      <span>{handover.tasks.length} tasks</span>
+                    <div className="flex items-center gap-4 text-xs text-surface-400 flex-wrap">
+                      <span>{handover.tasks.length} {handover.tasks.length === 1 ? 'task' : 'tasks'}</span>
+                      {handover.nextSteps.length > 0 && (
+                        <>
+                          <span>·</span>
+                          <span>
+                            {handover.nextSteps.filter((s) => s.completed).length}/
+                            {handover.nextSteps.length} next steps
+                          </span>
+                        </>
+                      )}
                       <span>·</span>
                       <span className="flex items-center gap-1">
                         <Clock className="w-3 h-3" />

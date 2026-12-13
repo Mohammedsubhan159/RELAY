@@ -1,8 +1,10 @@
 import { useState } from 'react';
-import { Plus, SlidersHorizontal, Search, SearchX } from 'lucide-react';
+import { Plus, SlidersHorizontal, Search, SearchX, CheckSquare } from 'lucide-react';
 import { Header } from '../components/layout/Header';
 import { TaskRow } from '../components/tasks/TaskRow';
-import { MOCK_TASKS } from '../data/mock';
+import { TaskFormModal } from '../components/tasks/TaskFormModal';
+import { useActivity, useTasks, useWorkspace } from '../context/hooks';
+import type { TaskFormInput } from '../lib/taskActions';
 import type { TaskStatus, RiskLevel } from '../types';
 
 type SortKey = 'riskScore' | 'deadline' | 'priority' | 'updatedAt';
@@ -12,6 +14,7 @@ const STATUS_OPTIONS: { value: TaskStatus | 'all'; label: string }[] = [
   { value: 'all',         label: 'All'         },
   { value: 'in_progress', label: 'In Progress' },
   { value: 'blocked',     label: 'Blocked'     },
+  { value: 'overdue',     label: 'Overdue'     },
   { value: 'not_started', label: 'Not Started' },
   { value: 'completed',   label: 'Completed'   },
 ];
@@ -25,12 +28,33 @@ const RISK_OPTIONS: { value: RiskLevel | 'all'; label: string }[] = [
 ];
 
 export function TasksPage() {
+  const { tasks, createTask } = useTasks();
+  const { recordActivity } = useActivity();
+  const { currentUser } = useWorkspace();
+
   const [search, setSearch]           = useState('');
   const [statusFilter, setStatus]     = useState<TaskStatus | 'all'>('all');
   const [riskFilter, setRisk]         = useState<RiskLevel | 'all'>('all');
   const [sortKey, setSortKey]         = useState<SortKey>('riskScore');
+  const [createOpen, setCreateOpen]   = useState(false);
 
-  const filtered = MOCK_TASKS
+  function handleCreateTask(input: TaskFormInput) {
+    const created = createTask(input, currentUser);
+    recordActivity({
+      id: `a-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      type: created.blockers.length > 0 ? 'risk_raised' : 'task_created',
+      actor: currentUser,
+      subject: created.title,
+      timestamp: new Date().toISOString(),
+      meta:
+        created.blockers.length > 0
+          ? { flag: created.blockers[0].description }
+          : undefined,
+    });
+    setCreateOpen(false);
+  }
+
+  const filtered = tasks
     .filter((t) => {
       const matchSearch = search === '' ||
         t.title.toLowerCase().includes(search.toLowerCase()) ||
@@ -57,9 +81,13 @@ export function TasksPage() {
     <div className="flex flex-col h-full">
       <Header
         title="Tasks"
-        subtitle={`${MOCK_TASKS.length} tasks · ${MOCK_TASKS.filter((t) => t.riskLevel === 'high' || t.riskLevel === 'critical').length} at risk`}
+        subtitle={`${tasks.length} tasks · ${tasks.filter((t) => t.riskLevel === 'high' || t.riskLevel === 'critical').length} at risk`}
         action={
-          <button className="btn-primary">
+          <button
+            type="button"
+            onClick={() => setCreateOpen(true)}
+            className="btn-primary"
+          >
             <Plus className="w-4 h-4" />
             Add Task
           </button>
@@ -122,7 +150,7 @@ export function TasksPage() {
 
         {/* Task count */}
         <div className="flex items-center gap-2 text-xs text-surface-400">
-          <span>{filtered.length} of {MOCK_TASKS.length} tasks</span>
+          <span>{filtered.length} of {tasks.length} tasks</span>
         </div>
 
         {/* Task list */}
@@ -131,6 +159,22 @@ export function TasksPage() {
             {filtered.map((task) => (
               <TaskRow key={task.id} task={task} />
             ))}
+          </div>
+        ) : tasks.length === 0 ? (
+          <div className="card p-12 text-center space-y-3">
+            <div className="w-12 h-12 bg-surface-100 rounded-xl flex items-center justify-center mx-auto">
+              <CheckSquare className="w-6 h-6 text-surface-400" />
+            </div>
+            <p className="text-surface-700 font-medium text-sm">No tasks yet</p>
+            <p className="text-surface-400 text-xs">Create your first task to start tracking handover risk.</p>
+            <button
+              type="button"
+              onClick={() => setCreateOpen(true)}
+              className="btn-primary mt-1 text-xs"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              Add Task
+            </button>
           </div>
         ) : (
           <div className="card p-12 text-center space-y-3">
@@ -148,6 +192,14 @@ export function TasksPage() {
           </div>
         )}
       </div>
+
+      {createOpen && (
+        <TaskFormModal
+          mode="create"
+          onClose={() => setCreateOpen(false)}
+          onSubmit={handleCreateTask}
+        />
+      )}
     </div>
   );
 }

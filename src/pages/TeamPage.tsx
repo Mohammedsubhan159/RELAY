@@ -2,8 +2,9 @@ import { Users, CheckCircle2, AlertTriangle, Clock } from 'lucide-react';
 import { Header } from '../components/layout/Header';
 import { Avatar } from '../components/ui/Avatar';
 import { RiskMeter } from '../components/ui/RiskMeter';
-import { MOCK_USERS, MOCK_TASKS } from '../data/mock';
-import type { RiskLevel } from '../types';
+import { useTasks, useWorkspace } from '../context/hooks';
+import { scoreToRiskLevel } from '../lib/riskEngine';
+import type { RiskLevel, Task } from '../types';
 
 interface MemberStats {
   tasksOwned: number;
@@ -13,15 +14,18 @@ interface MemberStats {
   riskLevel: RiskLevel;
 }
 
-function getStats(userId: string): MemberStats {
-  const owned     = MOCK_TASKS.filter((t) => t.owner?.id === userId);
-  const blocked   = owned.filter((t) => t.status === 'blocked');
+function getStats(userId: string, tasks: Task[]): MemberStats {
+  const owned     = tasks.filter((t) => t.owner?.id === userId);
+  const blocked   = owned.filter(
+    (t) =>
+      t.status !== 'completed' &&
+      (t.status === 'blocked' || t.blockers.some((b) => !b.resolved)),
+  );
   const completed = owned.filter((t) => t.status === 'completed');
   const avg = owned.length > 0
     ? Math.round(owned.reduce((s, t) => s + t.riskScore, 0) / owned.length)
     : 0;
-  const level: RiskLevel =
-    avg >= 75 ? 'critical' : avg >= 50 ? 'high' : avg >= 25 ? 'medium' : 'low';
+  const level = scoreToRiskLevel(avg);
 
   return {
     tasksOwned:     owned.length,
@@ -32,19 +36,21 @@ function getStats(userId: string): MemberStats {
   };
 }
 
-const teams = Array.from(new Set(MOCK_USERS.map((u) => u.team)));
-
 export function TeamPage() {
+  const { tasks } = useTasks();
+  const { users } = useWorkspace();
+  const teams = Array.from(new Set(users.map((u) => u.team)));
+
   return (
     <div className="flex flex-col h-full">
       <Header
         title="Team"
-        subtitle={`${MOCK_USERS.length} members · ${teams.length} teams`}
+        subtitle={`${users.length} members · ${teams.length} teams`}
       />
 
       <div className="flex-1 overflow-y-auto p-6 space-y-8">
         {teams.map((team) => {
-          const members = MOCK_USERS.filter((u) => u.team === team);
+          const members = users.filter((u) => u.team === team);
           return (
             <section key={team} className="space-y-4">
               <div className="flex items-center gap-3">
@@ -59,7 +65,7 @@ export function TeamPage() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                 {members.map((user) => {
-                  const stats = getStats(user.id);
+                  const stats = getStats(user.id, tasks);
                   return (
                     <div key={user.id} className="card p-5 space-y-4 animate-fade-in">
                       {/* Header */}

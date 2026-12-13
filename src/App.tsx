@@ -1,5 +1,5 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import { HandoverProvider } from './context/HandoverContext';
+import { RelayProviders } from './context/RelayProviders';
 import { AppShell } from './components/layout/AppShell';
 import { DashboardPage }     from './pages/DashboardPage';
 import { TasksPage }         from './pages/TasksPage';
@@ -14,7 +14,7 @@ import { NotFoundPage }      from './pages/NotFoundPage';
 
 export default function App() {
   return (
-    <HandoverProvider>
+    <RelayProviders>
       <BrowserRouter>
         <AppShell>
           <Routes>
@@ -31,6 +31,6 @@ export default function App() {
           </Routes>
         </AppShell>
       </BrowserRouter>
-    </HandoverProvider>
+    </RelayProviders>
   );
 }

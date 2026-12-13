@@ -1,7 +1,7 @@
 import { ArrowRight, Clock } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { Handover } from '../../types';
-import { RiskBadge } from '../ui/Badge';
+import { RiskBadge, StatusBadge } from '../ui/Badge';
 import { RiskGauge } from '../ui/RiskMeter';
 import { Avatar } from '../ui/Avatar';
 
@@ -16,9 +16,12 @@ export function HandoverSummaryCard({ handover }: HandoverSummaryCardProps) {
         <RiskGauge score={handover.riskScore} level={handover.riskLevel} size={64} />
 
         <div className="flex-1 min-w-0">
-          <div className="flex items-start justify-between gap-2">
+          <div className="space-y-1.5">
             <h3 className="text-sm font-semibold text-surface-900 leading-snug">{handover.title}</h3>
-            <RiskBadge level={handover.riskLevel} score={handover.riskScore} size="sm" />
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <RiskBadge level={handover.riskLevel} score={handover.riskScore} size="sm" />
+              <StatusBadge status={handover.status} />
+            </div>
           </div>
 
           <div className="flex items-center gap-2 mt-2 text-xs text-surface-500">
@@ -41,7 +44,9 @@ export function HandoverSummaryCard({ handover }: HandoverSummaryCardProps) {
           <p className="text-xs text-surface-500 mt-3 line-clamp-2">{handover.summary}</p>
 
           <div className="flex items-center justify-between mt-3 pt-3 border-t border-surface-100">
-            <span className="text-xs text-surface-400">{handover.tasks.length} tasks</span>
+            <span className="text-xs text-surface-400">
+              {handover.tasks.length} {handover.tasks.length === 1 ? 'task' : 'tasks'}
+            </span>
             <Link
               to={`/handovers/${handover.id}`}
               className="text-xs font-medium text-brand-600 hover:text-brand-700 flex items-center gap-1"

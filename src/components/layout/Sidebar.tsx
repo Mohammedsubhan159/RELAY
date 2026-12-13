@@ -13,10 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { Avatar } from '../ui/Avatar';
-import { MOCK_USERS } from '../../data/mock';
-import { useMobileNav } from '../../context/MobileNavContext';
-
-const ME = MOCK_USERS[0];
+import { useMobileNav, useWorkspace } from '../../context/hooks';
 
 const NAV_ITEMS = [
   { to: '/',          icon: LayoutDashboard, label: 'Dashboard'   },
@@ -30,6 +27,7 @@ export function Sidebar() {
   const [collapsed, setCollapsed] = useState(false);
   const location = useLocation();
   const { mobileNavOpen, closeMobileNav } = useMobileNav();
+  const { currentUser } = useWorkspace();
 
   const navItems = (isMobile: boolean) =>
     NAV_ITEMS.map(({ to, icon: Icon, label }) => {
@@ -59,29 +57,35 @@ export function Sidebar() {
       );
     });
 
-  const settingsLink = (isMobile: boolean) => (
-    <NavLink
-      to="/settings"
-      title={!isMobile && collapsed ? 'Settings' : undefined}
-      onClick={isMobile ? closeMobileNav : undefined}
-      className={`
-        flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium
-        text-surface-400 hover:bg-surface-800 hover:text-white transition-all duration-150
-        ${!isMobile && collapsed ? 'justify-center px-0' : ''}
-      `}
-    >
-      <Settings className="w-4 h-4 flex-shrink-0" />
-      {(isMobile || !collapsed) && <span>Settings</span>}
-    </NavLink>
-  );
+  const settingsLink = (isMobile: boolean) => {
+    const isActive = location.pathname.startsWith('/settings');
+    return (
+      <NavLink
+        to="/settings"
+        title={!isMobile && collapsed ? 'Settings' : undefined}
+        onClick={isMobile ? closeMobileNav : undefined}
+        className={`
+          flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium
+          transition-all duration-150
+          ${!isMobile && collapsed ? 'justify-center px-0' : ''}
+          ${isActive
+            ? 'bg-brand-600 text-white'
+            : 'text-surface-400 hover:bg-surface-800 hover:text-white'}
+        `}
+      >
+        <Settings className="w-4 h-4 flex-shrink-0" />
+        {(isMobile || !collapsed) && <span>Settings</span>}
+      </NavLink>
+    );
+  };
 
   const userDisplay = (isMobile: boolean) => (
     <div className={`flex items-center gap-3 px-3 py-2 ${!isMobile && collapsed ? 'justify-center px-0' : ''}`}>
-      <Avatar user={ME} size="sm" showOnline />
+      <Avatar user={currentUser} size="sm" showOnline />
       {(isMobile || !collapsed) && (
         <div className="min-w-0">
-          <div className="text-xs font-medium text-white truncate">{ME.name}</div>
-          <div className="text-xs text-surface-400 truncate">{ME.role}</div>
+          <div className="text-xs font-medium text-white truncate">{currentUser.name}</div>
+          <div className="text-xs text-surface-400 truncate">{currentUser.role}</div>
         </div>
       )}
     </div>

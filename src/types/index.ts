@@ -80,7 +80,9 @@ export type RiskFlagType =
   | 'no_description'
   | 'stale'
   | 'high_complexity'
-  | 'missing_handover';
+  | 'missing_handover'
+  | 'unacknowledged'
+  | 'missing_next_steps';
 
 // ─── Handover ────────────────────────────────────────────────────────────────
 
@@ -104,6 +106,9 @@ export interface Handover {
   notes: string;
   acknowledged: boolean;
   acknowledgedAt?: string;
+  rejectionReason?: string;
+  rejectedAt?: string;
+  statusHistory?: HandoverHistoryEntry[];
 }
 
 export interface NextStep {
@@ -112,6 +117,51 @@ export interface NextStep {
   assignee?: User;
   dueDate?: string;
   completed: boolean;
+}
+
+export type HandoverHistoryAction =
+  | 'created'
+  | 'edited'
+  | 'published'
+  | 'acknowledged'
+  | 'rejected'
+  | 'reopened'
+  | 'archived';
+
+export interface HandoverHistoryEntry {
+  id: string;
+  action: HandoverHistoryAction;
+  actor: User;
+  timestamp: string;
+  note?: string;
+}
+
+// ─── Persistence Models ───────────────────────────────────────────────────────
+
+/**
+ * Canonical persisted task shape. Risk score, level, and flags are never
+ * persisted so they are always derived freshly by the risk engine.
+ */
+export type PersistedTask = Omit<Task, 'riskScore' | 'riskLevel' | 'riskFlags'>;
+
+/**
+ * Canonical persisted handover shape. Stores taskIds instead of embedded
+ * Task snapshots so edits in the canonical task store always propagate.
+ */
+export type PersistedHandover = Omit<
+  Handover,
+  'tasks' | 'riskScore' | 'riskLevel' | 'riskFlags'
+> & {
+  taskIds: string[];
+  statusHistory?: HandoverHistoryEntry[];
+};
+
+export interface RelayStoragePayload {
+  version: number;
+  tasks: PersistedTask[];
+  handovers: PersistedHandover[];
+  activity: ActivityEvent[];
+  currentUserId: string;
 }
 
 // ─── Dashboard ───────────────────────────────────────────────────────────────
@@ -135,7 +185,11 @@ export interface ActivityEvent {
     | 'task_completed'
     | 'task_blocked'
     | 'handover_created'
+    | 'handover_published'
     | 'handover_approved'
+    | 'handover_rejected'
+    | 'handover_reopened'
+    | 'handover_archived'
     | 'risk_raised'
     | 'owner_assigned'
     | 'deadline_set';

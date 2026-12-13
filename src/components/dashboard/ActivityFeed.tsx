@@ -2,6 +2,7 @@ import type { ComponentType } from 'react';
 import {
   CheckCircle2, XCircle, ArrowRightLeft,
   UserCheck, Calendar, Plus, ShieldAlert,
+  Send, RotateCcw, Archive,
 } from 'lucide-react';
 import type { ActivityEvent } from '../../types';
 
@@ -9,14 +10,18 @@ const EVENT_CONFIG: Record<
   ActivityEvent['type'],
   { icon: ComponentType<{ className?: string }>; color: string; verb: string }
 > = {
-  task_created:       { icon: Plus,            color: 'text-brand-600 bg-brand-50',  verb: 'created task'         },
-  task_completed:     { icon: CheckCircle2,    color: 'text-green-600 bg-green-50',  verb: 'completed'            },
-  task_blocked:       { icon: XCircle,         color: 'text-red-600   bg-red-50',    verb: 'blocked'              },
-  handover_created:   { icon: ArrowRightLeft,  color: 'text-brand-600 bg-brand-50',  verb: 'created handover'     },
-  handover_approved:  { icon: CheckCircle2,    color: 'text-green-600 bg-green-50',  verb: 'approved handover'    },
-  risk_raised:        { icon: ShieldAlert,     color: 'text-red-600   bg-red-50',    verb: 'raised risk flag on'  },
-  owner_assigned:     { icon: UserCheck,       color: 'text-brand-600 bg-brand-50',  verb: 'assigned owner to'    },
-  deadline_set:       { icon: Calendar,        color: 'text-amber-600 bg-amber-50',  verb: 'set deadline on'      },
+  task_created:       { icon: Plus,            color: 'text-brand-600 bg-brand-50',     verb: 'created task'         },
+  task_completed:     { icon: CheckCircle2,    color: 'text-green-600 bg-green-50',     verb: 'completed'            },
+  task_blocked:       { icon: XCircle,         color: 'text-red-600   bg-red-50',       verb: 'blocked'              },
+  handover_created:   { icon: ArrowRightLeft,  color: 'text-brand-600 bg-brand-50',     verb: 'created handover'     },
+  handover_published: { icon: Send,            color: 'text-brand-600 bg-brand-50',     verb: 'published handover'   },
+  handover_approved:  { icon: CheckCircle2,    color: 'text-green-600 bg-green-50',     verb: 'acknowledged handover'},
+  handover_rejected:  { icon: XCircle,         color: 'text-red-600   bg-red-50',       verb: 'rejected handover'    },
+  handover_reopened:  { icon: RotateCcw,       color: 'text-amber-600 bg-amber-50',     verb: 'reopened handover'    },
+  handover_archived:  { icon: Archive,         color: 'text-surface-600 bg-surface-100', verb: 'archived handover'    },
+  risk_raised:        { icon: ShieldAlert,     color: 'text-red-600   bg-red-50',       verb: 'raised risk flag on'  },
+  owner_assigned:     { icon: UserCheck,       color: 'text-brand-600 bg-brand-50',     verb: 'assigned owner to'    },
+  deadline_set:       { icon: Calendar,        color: 'text-amber-600 bg-amber-50',     verb: 'set deadline on'      },
 };
 
 function timeAgo(iso: string): string {

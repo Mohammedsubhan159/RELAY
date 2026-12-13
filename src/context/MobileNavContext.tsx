@@ -1,13 +1,6 @@
-import { createContext, useContext, useState } from 'react';
+import { useState } from 'react';
 import type { ReactNode } from 'react';
-
-interface MobileNavContextValue {
-  mobileNavOpen: boolean;
-  openMobileNav: () => void;
-  closeMobileNav: () => void;
-}
-
-const MobileNavContext = createContext<MobileNavContextValue | null>(null);
+import { MobileNavContext } from './definitions';
 
 export function MobileNavProvider({ children }: { children: ReactNode }) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -23,10 +16,4 @@ export function MobileNavProvider({ children }: { children: ReactNode }) {
       {children}
     </MobileNavContext.Provider>
   );
-}
-
-export function useMobileNav() {
-  const ctx = useContext(MobileNavContext);
-  if (!ctx) throw new Error('useMobileNav must be used within MobileNavProvider');
-  return ctx;
 }

@@ -2,6 +2,7 @@ import type { ComponentType } from 'react';
 import {
   UserX, CalendarX, Clock, ShieldAlert,
   FileX, RefreshCw, Layers, ArrowRightLeft,
+  AlertCircle, ListChecks,
 } from 'lucide-react';
 import type { RiskFlag, RiskFlagType } from '../../types';
 
@@ -18,6 +19,8 @@ const FLAG_CONFIG: Record<RiskFlagType, {
   stale:              { icon: RefreshCw,       label: 'Stale',                 description: 'No updates in over 7 days.'                                           },
   high_complexity:    { icon: Layers,          label: 'High Complexity',       description: 'Task spans multiple systems or owners and needs careful handover.'     },
   missing_handover:   { icon: ArrowRightLeft,  label: 'Missing Handover',      description: 'Task has not been included in any pending handover.'                  },
+  unacknowledged:     { icon: AlertCircle,     label: 'Unacknowledged',        description: 'Handover has not been acknowledged by the incoming receiver.'         },
+  missing_next_steps: { icon: ListChecks,      label: 'Missing Next Steps',    description: 'No follow-up next steps have been defined for the incoming owner.'     },
 };
 
 const severityBg: Record<string, string> = {
@@ -57,7 +60,7 @@ export function RiskFlagList({ flags, compact = false }: RiskFlagListProps) {
   }
 
   return (
-    <ul className={`space-y-${compact ? '2' : '3'}`}>
+    <ul className={compact ? 'space-y-2' : 'space-y-3'}>
       {flags.map((flag) => {
         const cfg = FLAG_CONFIG[flag.type];
         const Icon = cfg.icon;

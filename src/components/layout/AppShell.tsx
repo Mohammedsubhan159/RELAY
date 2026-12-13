@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { Sidebar } from './Sidebar';
 import { MockDataBanner } from '../ui/MockDataBanner';
-import { MobileNavProvider, useMobileNav } from '../../context/MobileNavContext';
+import { MobileNavProvider } from '../../context/MobileNavContext';
+import { useMobileNav } from '../../context/hooks';
 
 interface AppShellProps {
   children: ReactNode;

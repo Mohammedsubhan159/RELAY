@@ -16,6 +16,7 @@ interface RiskBreakdownProps {
 
 export function RiskBreakdown({ task }: RiskBreakdownProps) {
   const factors = getFactorBreakdown(task);
+  const factorTotal = factors.reduce((sum, f) => sum + f.value, 0);
 
   return (
     <div className="card p-5 space-y-5">
@@ -36,13 +37,13 @@ export function RiskBreakdown({ task }: RiskBreakdownProps) {
       <div className="space-y-3">
         {factors.map((f) => (
           <div key={f.label} className="space-y-1.5">
-            <div className="flex items-center justify-between text-xs">
+            <div className="flex items-center justify-between text-xs gap-2">
               <span className={`font-medium ${f.value > 0 ? 'text-surface-700' : 'text-surface-400'}`}>
                 {f.label}
               </span>
-              <div className="flex items-center gap-2">
-                <span className="text-surface-400">{f.description}</span>
-                <span className={`font-bold tabular-nums ${f.value > 0 ? 'text-red-600' : 'text-green-600'}`}>
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="text-surface-400 truncate text-right">{f.description}</span>
+                <span className={`font-bold tabular-nums flex-shrink-0 ${f.value > 0 ? 'text-red-600' : 'text-green-600'}`}>
                   {f.value > 0 ? `+${f.value}` : '0'}
                 </span>
               </div>
@@ -57,9 +58,13 @@ export function RiskBreakdown({ task }: RiskBreakdownProps) {
         ))}
       </div>
 
-      <p className="text-xs text-surface-400 pt-2 border-t border-surface-100">
-        Score is computed from 6 weighted factors. The live engine will incorporate additional signals
-        (staleness, handover history, team load) once the Amplify backend is connected.
+      <div className="flex items-center justify-between pt-3 border-t border-surface-100 text-xs">
+        <span className="font-semibold text-surface-700">Total</span>
+        <span className="font-bold text-surface-900 tabular-nums">{factorTotal} / 100</span>
+      </div>
+
+      <p className="text-xs text-surface-400">
+        Computed deterministically from 6 weighted task factors. Completed jobs carry zero active handover risk.
       </p>
     </div>
   );

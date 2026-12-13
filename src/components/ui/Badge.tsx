@@ -18,7 +18,7 @@ const riskConfig: Record<RiskLevel, { label: string; classes: string; dotClass: 
 export function RiskBadge({ level, score, size = 'md' }: RiskBadgeProps) {
   const cfg = riskConfig[level];
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full font-medium ${cfg.classes} ${size === 'sm' ? 'px-2 py-0.5 text-xs' : 'px-2.5 py-1 text-xs'}`}>
+    <span className={`inline-flex items-center gap-1.5 rounded-full font-medium whitespace-nowrap flex-shrink-0 ${cfg.classes} ${size === 'sm' ? 'px-2 py-0.5 text-xs' : 'px-2.5 py-1 text-xs'}`}>
       <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${cfg.dotClass}`} />
       {cfg.label}{score !== undefined ? ` · ${score}` : ''}
     </span>
@@ -47,7 +47,7 @@ const statusConfig: Record<string, { label: string; classes: string }> = {
 export function StatusBadge({ status }: StatusBadgeProps) {
   const cfg = statusConfig[status] ?? { label: status, classes: 'bg-surface-100 text-surface-600 border border-surface-200' };
   return (
-    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${cfg.classes}`}>
+    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium whitespace-nowrap flex-shrink-0 ${cfg.classes}`}>
       {cfg.label}
     </span>
   );
