@@ -1,0 +1,100 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    @apply text-surface-900 bg-surface-50 antialiased;
+    font-feature-settings: 'cv11', 'ss01';
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    @apply font-sans text-sm leading-relaxed;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    @apply bg-transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-surface-300 rounded-full;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-surface-400;
+  }
+}
+
+@layer components {
+  .card {
+    @apply bg-white rounded-xl border border-surface-200 shadow-card;
+  }
+
+  .card-hover {
+    @apply card transition-shadow duration-200 hover:shadow-card-hover;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 font-medium rounded-lg
+           px-4 py-2 text-sm transition-all duration-150 cursor-pointer
+           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2
+           disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-primary {
+    @apply btn bg-brand-600 text-white hover:bg-brand-700 active:bg-brand-800;
+  }
+
+  .btn-secondary {
+    @apply btn bg-white text-surface-700 border border-surface-200 hover:bg-surface-50 hover:border-surface-300;
+  }
+
+  .btn-ghost {
+    @apply btn text-surface-600 hover:bg-surface-100 hover:text-surface-900;
+  }
+
+  .badge {
+    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium;
+  }
+
+  .input {
+    @apply w-full px-3 py-2 rounded-lg border border-surface-200 bg-white text-sm
+           placeholder:text-surface-400 focus:outline-none focus:ring-2 focus:ring-brand-500
+           focus:border-brand-500 transition-colors duration-150;
+  }
+
+  .nav-item {
+    @apply flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium
+           text-surface-600 hover:bg-surface-100 hover:text-surface-900
+           transition-all duration-150 cursor-pointer;
+  }
+
+  .nav-item-active {
+    @apply nav-item bg-brand-50 text-brand-700 hover:bg-brand-50 hover:text-brand-700;
+  }
+
+  .section-title {
+    @apply text-base font-semibold text-surface-900;
+  }
+
+  .section-subtitle {
+    @apply text-sm text-surface-500;
+  }
+
+  .risk-low      { @apply bg-green-50  text-green-700  border-green-200; }
+  .risk-medium   { @apply bg-amber-50  text-amber-700  border-amber-200; }
+  .risk-high     { @apply bg-red-50    text-red-700    border-red-200; }
+  .risk-critical { @apply bg-purple-50 text-purple-700 border-purple-200; }
+
+  .risk-dot-low      { @apply bg-green-500; }
+  .risk-dot-medium   { @apply bg-amber-500; }
+  .risk-dot-high     { @apply bg-red-500; }
+  .risk-dot-critical { @apply bg-purple-600; }
+}
